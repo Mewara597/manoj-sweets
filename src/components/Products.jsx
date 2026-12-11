@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { products, productGroups } from '../data/catalog.js';
+import { useEffect, useMemo, useState } from 'react';
+import { products as localProducts, productGroups } from '../data/catalog.js';
+import { fetchProducts } from '../lib/prismic.js';
 
 const PAGE = 8;
 const formatPrice = (n) => `₹${n.toLocaleString('en-IN')}`;
@@ -7,11 +8,26 @@ const formatPrice = (n) => `₹${n.toLocaleString('en-IN')}`;
 export default function Products({ onEnquire }) {
   const [group, setGroup] = useState('all');
   const [visible, setVisible] = useState(PAGE);
+  // Start with the local list so the grid shows instantly, then swap in
+  // the Prismic products once they arrive.
+  const [products, setProducts] = useState(localProducts);
+
+  useEffect(() => {
+    let cancelled = false; // ignore the answer if the component has gone
+    fetchProducts(localProducts.map((p) => p.id))
+      .then((items) => {
+        if (!cancelled && items.length) setProducts(items);
+      })
+      .catch((err) => console.warn('Prismic unavailable, using local products.', err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const tabs = [{ id: 'all', label: 'All' }, ...productGroups];
   const list = useMemo(
     () => (group === 'all' ? products : products.filter((p) => p.group === group)),
-    [group]
+    [group, products]
   );
   const shown = list.slice(0, visible);
 

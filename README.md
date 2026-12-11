@@ -38,10 +38,21 @@ npm run assets       # re-export images from ../design-reference/images (only ne
 **Adding a product:** put an image in `public/images/products/` and add a line to `products`:
 
 ```js
-p('kaju-katli', 'Kaju Katli', 'diwali', 600, { image: '/images/products/kaju-katli.webp' }),
+p('kaju-katli', 'Kaju Katli', 'diwali', 600, { single: true }),
 ```
 
+The image file name must match the id (`kaju-katli.webp`). For a product with a second hover photo, leave out `{ single: true }` and name the files `kaju-katli-1.webp` and `kaju-katli-2.webp`.
+
 If a price is an estimate rather than a confirmed one, pass `samplePrice: true`. The card then shows a "Sample price" tag.
+
+### Products from Prismic (CMS)
+
+Products can also be managed in Prismic, without touching code. The site reads them from the Prismic repository named in `VITE_PRISMIC_REPO` (see `.env.example`; copy it to `.env.local` and restart `npm run dev`).
+
+- **Add or edit a product:** in Prismic, open the Page Builder, create a **Product** page, fill in UID, Name, Group, Price, Sample price, Main image and (optionally) Hover image, then **Publish**. The site shows it on the next page load.
+- **Fallback:** if `VITE_PRISMIC_REPO` is empty, Prismic cannot be reached, or no products are published, the site shows the local list in `src/data/catalog.js`.
+- **Deploying (e.g. Vercel):** add `VITE_PRISMIC_REPO` as an environment variable in the host's project settings, then redeploy.
+- Code: `src/lib/prismic.js` (fetch and convert) and `src/components/Products.jsx` (uses it).
 
 **Social links:** an icon becomes a real link only once its `href` is set. Until then it shows as a greyed placeholder that does not link anywhere.
 
