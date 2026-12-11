@@ -14,7 +14,7 @@
  */
 
 // Email to notify for every new enquiry. Leave '' to turn emails off.
-const NOTIFY_EMAIL = 'manojsweetsbathinda@gmail.com';
+const NOTIFY_EMAIL = 'Siddarth.mewara597@gmail.com';
 
 // Name of the tab (sheet) inside the spreadsheet that stores enquiries.
 const SHEET_NAME = 'Enquiries';
