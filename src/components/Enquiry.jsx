@@ -70,12 +70,24 @@ export default function Enquiry({ prefill }) {
 
     try {
       setStatus('sending');
+      // Hidden spam-trap field: people never see it, bots fill it in.
+      const trap = e.currentTarget.elements.website?.value || '';
+      // Google Apps Script cannot answer the browser's CORS "preflight"
+      // check, so it gets a plain-text body (no preflight needed) and
+      // replies { ok: true } in the body. Other services get normal JSON.
+      const isGoogle = enquiryEndpoint.includes('script.google.com');
       const res = await fetch(enquiryEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        headers: isGoogle
+          ? { 'Content-Type': 'text/plain;charset=utf-8' }
+          : { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(isGoogle ? { ...payload, website: trap } : payload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (isGoogle) {
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Not saved');
+      }
       setSubmitted(payload);
       setStatus('sent');
       setValues(EMPTY);
@@ -176,6 +188,12 @@ export default function Enquiry({ prefill }) {
               <textarea rows="5" {...aria('message', true)} />,
               'Include products, quantities, occasion and preferred delivery or pickup date.'
             )}
+
+            {/* Spam trap: hidden from people and screen readers, filled in only by bots. */}
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="enq-website">Leave this empty</label>
+              <input type="text" id="enq-website" name="website" tabIndex={-1} autoComplete="off" />
+            </div>
 
             <button type="submit" className="btn btn-primary btn-block" disabled={status === 'sending'}>
               {status === 'sending' ? 'Sending…' : enquiryEndpoint ? 'Send Message' : 'Send Message (demo)'}

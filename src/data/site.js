@@ -39,10 +39,11 @@ export const socials = [
   { id: 'youtube', label: 'YouTube', href: null },
 ];
 
-// Enquiry form delivery. No submission endpoint was supplied, so the
-// form runs in demo mode. Set VITE_ENQUIRY_ENDPOINT in a .env file
-// (e.g. a Formspree/Getform URL or your own API) to send real
-// enquiries as a JSON POST.
+// Enquiry form delivery. Without an endpoint the form runs in demo
+// mode. Set VITE_ENQUIRY_ENDPOINT in a .env file to send real
+// enquiries: a Google Apps Script web app URL (saves to a Google
+// Sheet, see scripts/google-sheet-enquiry.gs) or a Formspree/Getform
+// URL or your own API (JSON POST).
 export const enquiryEndpoint = import.meta.env.VITE_ENQUIRY_ENDPOINT || null;
 
 export const enquiryTopics = [

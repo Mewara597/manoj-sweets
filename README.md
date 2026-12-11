@@ -71,7 +71,21 @@ To deliver submissions for real, set an endpoint that accepts a JSON `POST`, suc
 VITE_ENQUIRY_ENDPOINT=https://formspree.io/f/your-id
 ```
 
-The payload is `{ name, phone, email, topic, message }`. A 2xx response shows "sent"; anything else shows an error and keeps the user's input. The footer newsletter box is also demo-only.
+The payload is `{ name, phone, email, topic, message }`. A 2xx response shows "sent"; anything else shows an error and keeps the user's input.
+
+### Google Sheets (each enquiry becomes a row)
+
+1. Create a Google Sheet (any name, e.g. "Manoj Sweets Enquiries") with the Google account that should own the enquiries.
+2. In the sheet, open **Extensions → Apps Script**. Delete the sample code and paste in all of `scripts/google-sheet-enquiry.gs`. Change `NOTIFY_EMAIL` if new-enquiry emails should go elsewhere (or set it to `''` to turn them off). Save.
+3. Click **Deploy → New deployment**, choose type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then **Deploy**. Allow the permissions Google asks for (it needs to edit this sheet and send email as you).
+4. Copy the **Web app URL** (ends in `/exec`). Opening it in a browser should show `{"ok":true,...}`.
+5. Set `VITE_ENQUIRY_ENDPOINT` to that URL in `.env.local` (restart `npm run dev`) and in Vercel's Environment Variables, then redeploy.
+
+The first enquiry creates an **Enquiries** tab with the columns Received at, Name, Phone, Email, Enquiry for, Message, Status. Use the Status column to track replies.
+
+**Changing the script later:** after editing it, use **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. This keeps the same URL. A *new* deployment would get a new URL, which you'd have to update on Vercel.
+
+**Spam:** the form has a hidden trap field that bots fill and people never see. The script ignores those submissions, limits field lengths and stops text being run as spreadsheet formulas. The footer newsletter box is also demo-only.
 
 ## Assumptions and items needing confirmation
 
